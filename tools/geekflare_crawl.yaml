@@ -1,0 +1,91 @@
+identity:
+  name: geekflare_crawl
+  author: geekflare
+  label:
+    en_US: Geekflare Crawl Website
+description:
+  human:
+    en_US: Crawl a website from a start URL and get the content of its pages as Markdown or HTML.
+  llm: Crawl a website from a start URL and return the content of its pages. Use it to read a site or section when you don't
+    have the URLs. Credits are charged for every page, so keep max_pages and allow_patterns tight, and run Geekflare Map
+    Website first to see what a crawl would visit.
+parameters:
+- name: url
+  type: string
+  required: true
+  label:
+    en_US: URL
+  human_description:
+    en_US: 'Full URL to start from, a domain such as example.com, or a sitemap URL.'
+  form: llm
+  llm_description: 'Full URL to start from, a domain such as example.com, or a sitemap URL.'
+- name: max_pages
+  type: number
+  required: false
+  label:
+    en_US: Max pages
+  human_description:
+    en_US: 'Most pages to fetch, 1-500. Defaults to 20. Every page costs credits.'
+  form: llm
+  llm_description: 'Most pages to fetch, 1-500. Defaults to 20. Every page costs credits.'
+  default: 20
+  min: 1
+  max: 500
+- name: max_depth
+  type: number
+  required: false
+  label:
+    en_US: Max depth
+  human_description:
+    en_US: 'Links away from the start URL to go. Defaults to 3.'
+  form: llm
+  llm_description: 'Links away from the start URL to go. Defaults to 3.'
+  min: 0
+- name: allow_patterns
+  type: string
+  required: false
+  label:
+    en_US: Allow patterns
+  human_description:
+    en_US: 'Comma-separated URL patterns to crawl, such as /docs/*. Leave empty for all.'
+  form: llm
+  llm_description: 'Comma-separated URL patterns to crawl, such as /docs/*. Leave empty for all.'
+- name: deny_patterns
+  type: string
+  required: false
+  label:
+    en_US: Deny patterns
+  human_description:
+    en_US: 'Comma-separated URL patterns to skip, such as /tag/*.'
+  form: llm
+  llm_description: 'Comma-separated URL patterns to skip, such as /tag/*.'
+- name: format
+  type: select
+  required: false
+  label:
+    en_US: Format
+  human_description:
+    en_US: 'Output format for each page.'
+  form: form
+  llm_description: 'Output format for each page.'
+  default: markdown
+  options:
+  - value: markdown
+    label:
+      en_US: Markdown
+  - value: html
+    label:
+      en_US: HTML
+- name: render_js
+  type: boolean
+  required: false
+  label:
+    en_US: Render JavaScript
+  human_description:
+    en_US: 'Turn off for static sites to keep every page at the lower credit rate.'
+  form: form
+  llm_description: 'Turn off for static sites to keep every page at the lower credit rate.'
+  default: true
+extra:
+  python:
+    source: tools/geekflare_crawl.py

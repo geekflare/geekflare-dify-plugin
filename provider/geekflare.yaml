@@ -4,7 +4,7 @@ identity:
   label:
     en_US: Geekflare
   description:
-    en_US: Web search with full Google SERP results, page scraping, metadata, brand data, screenshots, URL-to-PDF, and website diagnostics.
+    en_US: Web search with full Google SERP results, page scraping, site crawling and mapping, metadata, brand data, screenshots, URL-to-PDF, and website diagnostics.
   icon: icon.png
   tags:
     - search
@@ -23,6 +23,8 @@ credentials_for_provider:
 tools:
   - tools/geekflare_search.yaml
   - tools/geekflare_scrape.yaml
+  - tools/geekflare_crawl.yaml
+  - tools/geekflare_map.yaml
   - tools/geekflare_metadata.yaml
   - tools/geekflare_brand.yaml
   - tools/geekflare_screenshot.yaml

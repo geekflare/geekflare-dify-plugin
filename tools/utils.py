@@ -48,6 +48,30 @@ def normalize_url(url: str) -> str:
     return url
 
 
+def _patterns(value: Any) -> list[str] | None:
+    """Accept a list or a comma-separated string of URL patterns."""
+    if isinstance(value, str):
+        value = value.split(",")
+    patterns = [p.strip() for p in value or [] if p and p.strip()]
+    return patterns or None
+
+
+def site_scope(params: dict[str, Any], default_pages: int, max_pages: int) -> dict[str, Any]:
+    """Build the shared crawl/map request body. Raises ValueError for an out-of-range page count."""
+    pages = params.get("max_pages")
+    pages = default_pages if pages in (None, "") else int(pages)
+    if not 1 <= pages <= max_pages:
+        raise ValueError(f"max_pages must be between 1 and {max_pages}.")
+    depth = params.get("max_depth")
+    return {
+        "url": normalize_url(params.get("url")),
+        "maxPages": pages,
+        "maxDepth": None if depth in (None, "") else int(depth),
+        "allowPatterns": _patterns(params.get("allow_patterns")),
+        "denyPatterns": _patterns(params.get("deny_patterns")),
+    }
+
+
 def invoke(tool: Tool, path: str, payload: dict[str, Any]) -> Generator[ToolInvokeMessage, None, None]:
     """Call the API with the provider's key and yield the JSON result, or a text error."""
     api_key = tool.runtime.credentials.get("geekflare_api_key", "")
