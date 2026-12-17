@@ -12,6 +12,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from provider.geekflare import GeekflareProvider  # noqa: E402
 from tools.geekflare_brand import GeekflareBrandTool  # noqa: E402
+from tools.geekflare_crawl import GeekflareCrawlTool  # noqa: E402
+from tools.geekflare_map import GeekflareMapTool  # noqa: E402
 from tools.geekflare_metadata import GeekflareMetadataTool  # noqa: E402
 from tools.geekflare_scrape import GeekflareScrapeTool  # noqa: E402
 from tools.geekflare_screenshot import GeekflareScreenshotTool  # noqa: E402
@@ -113,3 +115,46 @@ def test_provider_rejects_bad_key(mock_post):
 def test_provider_requires_key():
     with pytest.raises(ToolProviderCredentialValidationError, match="missing"):
         GeekflareProvider()._validate_credentials({})
+
+
+def test_crawl_defaults(mock_post):
+    _run(GeekflareCrawlTool, {"url": "example.com"})
+    args, kwargs = mock_post.call_args
+    assert args[0] == "https://api.geekflare.com/crawl/sync"
+    assert kwargs["json"] == {"url": "https://example.com", "maxPages": 20, "format": "markdown"}
+
+
+def test_crawl_options(mock_post):
+    _run(GeekflareCrawlTool, {"url": "https://example.com", "max_pages": 5.0, "max_depth": 1,
+                              "allow_patterns": "/docs/*, /blog/*", "deny_patterns": "",
+                              "format": "html", "render_js": False})
+    assert mock_post.call_args.kwargs["json"] == {
+        "url": "https://example.com", "maxPages": 5, "maxDepth": 1,
+        "allowPatterns": ["/docs/*", "/blog/*"], "format": "html", "renderJS": False,
+    }
+
+
+def test_crawl_rejects_too_many_pages(mock_post):
+    messages = _run(GeekflareCrawlTool, {"url": "example.com", "max_pages": 501})
+    assert messages[0].type == ToolInvokeMessage.MessageType.TEXT
+    assert "500" in messages[0].message.text
+    mock_post.assert_not_called()
+
+
+def test_map(mock_post):
+    _run(GeekflareMapTool, {"url": "example.com", "max_pages": 1000, "deny_patterns": "/tag/*"})
+    args, kwargs = mock_post.call_args
+    assert args[0] == "https://api.geekflare.com/map"
+    assert kwargs["json"] == {"url": "https://example.com", "maxPages": 1000, "denyPatterns": ["/tag/*"]}
+
+
+def test_every_tool_is_registered():
+    import yaml
+
+    root = Path(__file__).resolve().parents[1]
+    provider = yaml.safe_load((root / "provider/geekflare.yaml").read_text())
+    for entry in provider["tools"]:
+        spec = yaml.safe_load((root / entry).read_text())
+        assert (root / spec["extra"]["python"]["source"]).exists()
+        assert spec["identity"]["name"] == Path(entry).stem
+    assert len(provider["tools"]) == 9

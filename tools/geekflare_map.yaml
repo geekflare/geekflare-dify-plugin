@@ -1,0 +1,63 @@
+identity:
+  name: geekflare_map
+  author: geekflare
+  label:
+    en_US: Geekflare Map Website
+description:
+  human:
+    en_US: List the URLs of a website with their HTTP status codes and link depth, without page content.
+  llm: List the URLs of a website with their HTTP status codes and link depth, without page content. Use it to see a site
+    before crawling, find broken pages, or build a URL list. estimatedCredits is the minimum cost of crawling the pages found.
+parameters:
+- name: url
+  type: string
+  required: true
+  label:
+    en_US: URL
+  human_description:
+    en_US: 'Full URL to start from, a domain such as example.com, or a sitemap URL.'
+  form: llm
+  llm_description: 'Full URL to start from, a domain such as example.com, or a sitemap URL.'
+- name: max_pages
+  type: number
+  required: false
+  label:
+    en_US: Max URLs
+  human_description:
+    en_US: 'Most URLs to return, 1-10000. Defaults to 500.'
+  form: llm
+  llm_description: 'Most URLs to return, 1-10000. Defaults to 500.'
+  default: 500
+  min: 1
+  max: 10000
+- name: max_depth
+  type: number
+  required: false
+  label:
+    en_US: Max depth
+  human_description:
+    en_US: 'Links away from the start URL to go. Defaults to 3.'
+  form: llm
+  llm_description: 'Links away from the start URL to go. Defaults to 3.'
+  min: 0
+- name: allow_patterns
+  type: string
+  required: false
+  label:
+    en_US: Allow patterns
+  human_description:
+    en_US: 'Comma-separated URL patterns to list, such as /docs/*. Leave empty for all.'
+  form: llm
+  llm_description: 'Comma-separated URL patterns to list, such as /docs/*. Leave empty for all.'
+- name: deny_patterns
+  type: string
+  required: false
+  label:
+    en_US: Deny patterns
+  human_description:
+    en_US: 'Comma-separated URL patterns to skip, such as /tag/*.'
+  form: llm
+  llm_description: 'Comma-separated URL patterns to skip, such as /tag/*.'
+extra:
+  python:
+    source: tools/geekflare_map.py
